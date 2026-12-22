@@ -10,8 +10,8 @@ This library is written for a simple introduction to the operation of the HC‑S
 |HC-SR04 pin|Arduino UNO pin|
 |:-|:-|
 |VCC|5V|
-|Trig|D3|
-|Echo|D2|
+|Trig|D12|
+|Echo|D11|
 |GND|GND|
 
 ### Quick start (without library)
