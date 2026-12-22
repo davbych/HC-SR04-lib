@@ -17,8 +17,8 @@ This library is written for a simple introduction to the operation of the HC‑S
 ### Quick start (without library)
 
 ``` C++
-const uint8_t TRIG_PIN = 12;
-const uint8_t ECHO_PIN = 11;
+const uint8_t TRIG_PIN = 12; // D12 for the trigger pin
+const uint8_t ECHO_PIN = 11; // D11 for the echo pin
 
 void setup() {
     Serial.begin(115200);
