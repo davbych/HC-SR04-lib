@@ -10,8 +10,8 @@
 |Пин HC-SR04|Пин Arduino UNO|
 |:-|:-|
 |VCC|5V|
-|Trig|D3|
-|Echo|D2|
+|Trig|D12|
+|Echo|D11|
 |GND|GND|
 
 ### Быстрый старт (без библиотеки)
