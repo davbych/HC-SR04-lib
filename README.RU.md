@@ -17,8 +17,8 @@
 ### Быстрый старт (без библиотеки)
 
 ``` C++
-const uint8_t TRIG_PIN = 12;
-const uint8_t ECHO_PIN = 11;
+const uint8_t TRIG_PIN = 12; // D12 для пина триггера
+const uint8_t ECHO_PIN = 11; // D11 для пина эха
 
 void setup() {
     Serial.begin(115200);
