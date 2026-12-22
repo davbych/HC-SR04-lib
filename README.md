@@ -14,7 +14,7 @@ This library is written for a simple introduction to the operation of the HC‑S
 |Echo|D2|
 |GND|GND|
 
-### Quick start
+### Quick start (without library)
 
 ``` C++
 const uint8_t TRIG_PIN = 12;
