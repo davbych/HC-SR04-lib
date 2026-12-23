@@ -18,6 +18,8 @@ This library is written for a simple introduction to the operation of the HC‑S
 There is a way to work with the library without downloading it — specify the repository link in platformio.ini:
 
 ``` ini
+// platform.ini
+
 lib_deps =
     https://github.com/davbych/HC-SR04-lib
 ```
