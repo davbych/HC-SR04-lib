@@ -5,34 +5,34 @@
 namespace hcsr04 {
 
 enum class Status : uint8_t {
-    OK = 0,        // измерение завершено, distanceCm() валиден
-    NOT_READY,     // измерение не запущено или ещё идёт
-    NOT_STARTED,   // begin() не вызван
-    ECHO_TIMEOUT,  // эхо не вернулось за отведённое время
-    OUT_OF_RANGE   // эхо есть, но расстояние вне заданного диапазона
+    OK = 0, // измерение завершено, distanceCm() валиден
+    NOT_READY, // измерение не запущено или ещё идёт
+    NOT_STARTED, // begin() не вызван
+    ECHO_TIMEOUT, // эхо не вернулось за отведённое время
+    OUT_OF_RANGE // эхо есть, но расстояние вне заданного диапазона
 };
 
 class HC_SR04 {
 public:
-    static constexpr uint8_t kMaxSamples = 5;  // предел медианного фильтра
+    static constexpr uint8_t kMaxSamples = 5; // предел медианного фильтра
 
     // Настройки передаются снаружи; оборудование не трогаем до begin()
     HC_SR04(uint8_t trigPin, uint8_t echoPin,
             float minCm = 2.0f, float maxCm = 400.0f);
 
-    void begin();                        // инициализация оборудования
+    void begin(); // инициализация оборудования
 
-    void setTemperature(float celsius);  // °C, компенсация скорости звука
-    void setSamples(uint8_t n);          // 1..kMaxSamples, медиана
-    void setTimeoutMs(uint16_t ms);      // макс. ожидание эха (по умолчанию 30)
-    void setCycleMs(uint16_t ms);        // пауза между посылками (по умолчанию 30)
+    void setTemperature(float celsius); // °C, компенсация скорости звука
+    void setSamples(uint8_t n); // 1..kMaxSamples, медиана
+    void setTimeoutMs(uint16_t ms); // макс. ожидание эха (по умолчанию 30)
+    void setCycleMs(uint16_t ms); // пауза между посылками (по умолчанию 30)
 
-    void start();      // запустить новое измерение (не ждёт окончания)
-    Status update();   // продвинуть автомат, вернуть управление немедленно
+    void start(); // запустить новое измерение (не ждёт окончания)
+    Status update(); // продвинуть автомат, вернуть управление немедленно
     Status status() const;
-    bool ready() const;               // true, когда distanceCm() валиден
-    float distanceCm() const;         // валидно после ready() == true
-    uint32_t echoUs() const;          // медианная длительность эха (отладка)
+    bool ready() const; // true, когда distanceCm() валиден
+    float distanceCm() const; // валидно после ready() == true
+    uint32_t echoUs() const; // медианная длительность эха (отладка)
 
 private:
     enum class State : uint8_t {
