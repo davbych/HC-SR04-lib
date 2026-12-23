@@ -14,6 +14,14 @@ This library is written for a simple introduction to the operation of the HC‑S
 |Echo|D11|
 |GND|GND|
 
+### Working with the library without downloading it
+There is a way to work with the library without downloading it — specify the repository link in platformio.ini:
+
+``` ini
+lib_deps =
+    https://github.com/davbych/HC-SR04-lib
+```
+
 ### Quick start (without library)
 
 ``` C++
