@@ -27,6 +27,8 @@ lib_deps =
 ### Быстрый старт (без библиотеки)
 
 ``` C++
+// main.cpp
+
 const uint8_t TRIG_PIN = 12; // D12 для пина триггера
 const uint8_t ECHO_PIN = 11; // D11 для пина эха
 
