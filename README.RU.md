@@ -18,6 +18,8 @@
 Есть способ работы с библиотекой, без её скачивания - указать ссылку на репозиторий в platformio.ini:
 
 ``` ini
+# platform.ini
+
 lib_deps =
     https://github.com/davbych/HC-SR04-lib
 ```
