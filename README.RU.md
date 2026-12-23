@@ -19,7 +19,7 @@
 
 ``` ini
 lib_deps =
-    https://github.com/username/HC-SR04-Lib.git@v1.0.0
+    https://github.com/davbych/HC-SR04-lib
 ```
 
 ### Быстрый старт (без библиотеки)
