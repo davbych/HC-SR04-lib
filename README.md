@@ -27,6 +27,8 @@ lib_deps =
 ### Quick start (without library)
 
 ``` C++
+// main.cpp
+
 const uint8_t TRIG_PIN = 12; // D12 for the trigger pin
 const uint8_t ECHO_PIN = 11; // D11 for the echo pin
 
