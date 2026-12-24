@@ -1,5 +1,3 @@
-// BasicReading — базовое измерение расстояния HC-SR04.
-//
 // Подключение (Arduino Uno):
 //   VCC  -> 5V
 //   GND  -> GND
