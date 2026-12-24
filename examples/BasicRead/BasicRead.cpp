@@ -3,35 +3,28 @@
 //   GND  -> GND
 //   TRIG -> D12
 //   ECHO -> D11
-//
-// Библиотека неблокирующая: update() никогда не ждёт, поэтому
-// основной цикл всегда остаётся отзывчивым.
 
 #include <HC_SR04.h>
 
 using hcsr04::HC_SR04;
-using hcsr04::Status;
 
-HC_SR04 sonar(12, 11);  // (TRIG, ECHO)
+HC_SR04 sonar(12, 11);
 
 void setup() {
     Serial.begin(115200);
-
-    sonar.setTemperature(22.0f);  // температура воздуха, °C
-    sonar.setSamples(5); // медиана по 5 замерам (фильтр выбросов)
-    sonar.begin(); // инициализация пинов — после создания объекта
-    sonar.start(); // запустить первое измерение
+    sonar.begin();
 }
 
 void loop() {
-    // Автомат датчика должен вызываться из loop() постоянно.
-    // Возвращает управление немедленно — здесь можно делать что угодно ещё.
-    sonar.update();
+    const float cm = sonar.measureDistanceCm();
 
-    if (sonar.ready()) {
-        Serial.print("Расстояние: ");
-        Serial.print(sonar.distanceCm(), 1);
-        Serial.println(" см");
-        sonar.start();  // запускаем следующее измерение
+    if (cm < 0) {
+        Serial.println(F("Объект не найден"));
+    } else {
+        Serial.print(F("Расстояние: "));
+        Serial.print(cm, 1);
+        Serial.println(F(" см"));
     }
+
+    delay(100);  // пауза между посылками по даташиту (не менее 60 мс)
 }
