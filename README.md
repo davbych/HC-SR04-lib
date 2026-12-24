@@ -58,3 +58,28 @@ void loop() {
     delay(200);
 }
 ```
+
+### How to use the library (methods)
+
+| Method                            | Description                                                                              |
+|-----------------------------------|------------------------------------------------------------------------------------------|
+| HC_SR04(trig, echo)               | Constructor: sets the TRIG and ECHO pins                                                 |
+| HC_SR04(trig, echo, minCm, maxCm) | Constructor with a specified working range, cm (default: 2–400)                          |
+| begin()                           | Pin initialization. Call once in `setup()`                                               |
+| start()                           | Starts a new measurement (does not wait for it to end)                                   |
+| pdate()                           | Advances the sensor’s automaton. Call from `loop()` on each pass. Returns `Status`       |
+| status()                          | Current measurement status                                                               |
+| ready()                           | `true` when the measurement is completed successfully and `distanceCm()` is valid        |
+| distanceCm()                      | The distance in centimeters (read after `ready()`)                                       |
+| echoUs()                          | Median echo pulse duration, msec — for debugging                                         |
+| setTemperature(t)                 | Air temperature, °C — specifies the speed of sound (default is 20 °C)                    |
+| setSamples(n)                     | The number of measurements per measurement, 1–5; the result is the median (default is 1) |
+| setTimeoutMs(ms)                  | Echo timeout (default 30 ms)                                                             |
+| setCycleMs(ms)                    | Pause between packets (default: 30 ms)                                                   |
+
+Statuses (`status()`): 
+- `OK` — The measurement is complete; 
+- `NOT_READY` — The measurement is underway;
+- `NOT_STARTED` — not caused `begin()`; 
+- `ECHO_TIMEOUT` — There is no echo (the object is beyond the range or outside the beam); 
+- `OUT_OF_RANGE` — result outside `minCm..maxCm`.
