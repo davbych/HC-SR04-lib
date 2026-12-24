@@ -25,6 +25,5 @@ void loop() {
         Serial.print(cm, 1);
         Serial.println(F(" см"));
     }
-
-    delay(100);  // пауза между посылками по даташиту (не менее 60 мс)
+    delay(100);
 }
