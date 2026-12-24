@@ -2,34 +2,11 @@
 
 namespace hcsr04 {
 
-  namespace {
-
-    float soundSpeedCmPerUs(float celsius) {
-        return (33130.0f + 60.6f * celsius) / 1000000.0f;
-    }
-
-  }
-  
-  HC_SR04::HC_SR04(uint8_t trigPin, uint8_t echoPin, float minCm, float maxCm)
+  HC_SR04::HC_SR04(uint8_t trigPin, uint8_t echoPin, float maxCm)
       : _trigPin(trigPin),
         _echoPin(echoPin),
-        _minCm(minCm),
         _maxCm(maxCm),
-        _celsius(20.0f),
-        _samples(1),
-        _timeoutUs(30000UL),
-        _cycleUs(30000UL),
-        _begun(false),
-        _state(State::IDLE),
-        _status(Status::NOT_STARTED),
-        _lastTrigUs(0),
-        _stateUs(0),
-        _echoRiseUs(0),
-        _got(0),
-        _attempts(0),
-        _buf{0},
-        _lastCm(0.0f),
-        _medianUs(0) {
+        _begun(false) {
   }
   
   void HC_SR04::begin() {
@@ -37,151 +14,37 @@ namespace hcsr04 {
       digitalWrite(_trigPin, LOW);
       pinMode(_echoPin, INPUT);
       _begun = true;
-      _state = State::IDLE;
-      _status = Status::NOT_READY;
   }
   
-  void HC_SR04::setTemperature(float celsius) { _celsius = celsius; }
-  
-  void HC_SR04::setSamples(uint8_t n) {
-      if (n == 0) {
-          n = 1;
-      }
-      if (n > kMaxSamples) {
-          n = kMaxSamples;
-      }
-      _samples = n;
-  }
-  
-  void HC_SR04::setTimeoutMs(uint16_t ms) {
-      _timeoutUs = static_cast<uint32_t>(ms) * 1000UL;
-  }
-  
-  void HC_SR04::setCycleMs(uint16_t ms) {
-      _cycleUs = static_cast<uint32_t>(ms) * 1000UL;
-  }
-  
-  void HC_SR04::start() {
-      if (!_begun || _state != State::IDLE) {
-          return;
-      }
-  
-      const uint32_t now = micros();
-      if ((now - _lastTrigUs) < _cycleUs) {
-          return;
-      }
-  
-      _lastTrigUs = now;
-      _got = 0;
-      _attempts = 0;
-      _status = Status::NOT_READY;
-      _state = State::TRIG_SETUP;
-      _stateUs = now;
-  }
-  
-  bool HC_SR04::elapsed(uint32_t startedUs, uint32_t intervalUs) const {
-      return (micros() - startedUs) >= intervalUs;
-  }
-  
-  Status HC_SR04::update() {
+  float HC_SR04::measureDistanceCm() {
       if (!_begun) {
-          _status = Status::NOT_STARTED;
-          return _status;
+          return -1.0f;  // забыли begin() - ошибка через возвращаемое значение
       }
   
-      const uint32_t now = micros();
+      // 1. Посылка: импульс 10 мкс на TRIG (пауза 2 мкс перед ним — по даташиту)
+      digitalWrite(_trigPin, LOW);
+      delayMicroseconds(2);
+      digitalWrite(_trigPin, HIGH);
+      delayMicroseconds(10);
+      digitalWrite(_trigPin, LOW);
   
-      switch (_state) {
-          case State::IDLE:
-              break;
+      // 2. Скорость звука: 343 м/с = 0.0343 см/мкс
+      const float speedCmPerUs = 0.0343f;
   
-          case State::TRIG_SETUP:
-              if (elapsed(_stateUs, 4UL)) {
-                  digitalWrite(_trigPin, HIGH);
-                  _stateUs = now;
-                  _state = State::TRIG_HIGH;
-              }
-              break;
+      // 3. Таймаут: столько мкс летит звук до maxCm и обратно, +25% запаса
+      const uint32_t timeoutUs = static_cast<uint32_t>(2.5f * _maxCm / speedCmPerUs);
   
-          case State::TRIG_HIGH:
-              if (elapsed(_stateUs, 10UL)) {
-                  digitalWrite(_trigPin, LOW);
-                  _stateUs = now;
-                  _state = State::WAIT_RISE;
-              }
-              break;
+      // 4. Ждём эхо: pulseIn вернёт длительность импульса ECHO в мкс (или 0 при таймауте)
+      const uint32_t durationUs = pulseIn(_echoPin, HIGH, timeoutUs);
   
-          case State::WAIT_RISE:
-              if (digitalRead(_echoPin) == HIGH) {
-                  _echoRiseUs = now;
-                  _state = State::WAIT_FALL;
-              } else if (elapsed(_stateUs, _timeoutUs)) {
-                  _status = Status::ECHO_TIMEOUT;
-                  _state = State::PAUSE;
-                  _stateUs = now;
-              }
-              break;
+      // 5. Пересчёт в см: звук ходил туда и обратно, поэтому половина
+      const float cm = static_cast<float>(durationUs) * 0.5f * speedCmPerUs;
   
-          case State::WAIT_FALL:
-              if (digitalRead(_echoPin) == LOW) {
-                  const float cm = static_cast<float>(now - _echoRiseUs) *
-                                   soundSpeedCmPerUs(_celsius) * 0.5f;
-                  if (cm >= _minCm && cm <= _maxCm) {
-                      _buf[_got] = now - _echoRiseUs;
-                      ++_got;
-                  }
-                  _state = State::PAUSE;
-                  _stateUs = now;
-              } else if (elapsed(_echoRiseUs, _timeoutUs)) {
-                  _status = Status::ECHO_TIMEOUT;
-                  _state = State::PAUSE;
-                  _stateUs = now;
-              }
-              break;
-  
-          case State::PAUSE:
-              if (elapsed(_stateUs, _cycleUs)) {
-                  if (_got >= _samples) {
-                      _lastCm = medianCm();
-                      _status = Status::OK;
-                      _state = State::IDLE;
-                  } else if (++_attempts >= static_cast<uint8_t>(_samples + 3)) {
-                      if (_status == Status::NOT_READY) {
-                          _status = Status::OUT_OF_RANGE;
-                      }
-                      _state = State::IDLE;
-                  } else {
-                      _state = State::TRIG_SETUP;
-                      _stateUs = micros();
-                  }
-              }
-              break;
+      // 6. Ошибки — через возвращаемое значение
+      if (durationUs == 0 || cm > _maxCm) {
+          return -1.0f;
       }
-  
-      return _status;
+      return cm;
   }
-  
-  float HC_SR04::medianCm() {
-      uint32_t tmp[kMaxSamples];
-      for (uint8_t i = 0; i < _got; ++i) {
-          tmp[i] = _buf[i];
-      }
-  
-      for (uint8_t i = 1; i < _got; ++i) {
-          const uint32_t key = tmp[i];
-          int8_t j = static_cast<int8_t>(i) - 1;
-          while (j >= 0 && tmp[j] > key) {
-              tmp[j + 1] = tmp[j];
-              --j;
-          }
-          tmp[j + 1] = key;
-      }
-  
-      if ((_got & 1u) != 0) {
-          _medianUs = tmp[_got / 2];
-      } else {
-          _medianUs = (tmp[_got / 2 - 1] + tmp[_got / 2]) / 2UL;
-      }
-      return static_cast<float>(_medianUs) * soundSpeedCmPerUs(_celsius) * 0.5f;
-  }
+
 }
