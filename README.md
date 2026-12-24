@@ -1,21 +1,18 @@
 # HC-SR04
 
-| Information [English](README.md) | Информация [Russian](README.RU.md) |
-|----------------------------------|------------------------------------|
+Данная библиотека написана для простого ознакомления с работой ультразвукового датчика расстояния HC-SR04.
 
-This library is written for a simple introduction to the operation of the HC‑SR04 ultrasonic distance sensor.
+### Пины подключения для датчика HC-SR04
 
-### Connection pins for the HC-SR04 sensor
+|Пин HC-SR04|Пин Arduino UNO|
+|-----------|---------------|
+|VCC        |5V             |
+|Trig       |D12            |
+|Echo       |D11            |
+|GND        |GND            |
 
-|HC-SR04 pin|Arduino UNO pin|
-|:-|:-|
-|VCC|5V|
-|Trig|D12|
-|Echo|D11|
-|GND|GND|
-
-### Working with the library without downloading it
-There is a way to work with the library without downloading it — specify the repository link in platformio.ini:
+### Работа с библиотекой без скачивания
+Есть способ работы с библиотекой, без её скачивания - указать ссылку на репозиторий в platformio.ini:
 
 ``` ini
 # platform.ini
@@ -24,13 +21,13 @@ lib_deps =
     https://github.com/davbych/HC-SR04-lib
 ```
 
-### Quick start (without library)
+### Быстрый старт (без библиотеки)
 
 ``` C++
 // main.cpp
 
-const uint8_t TRIG_PIN = 12; // D12 for the trigger pin
-const uint8_t ECHO_PIN = 11; // D11 for the echo pin
+const uint8_t TRIG_PIN = 12; // D12 для пина триггера
+const uint8_t ECHO_PIN = 11; // D11 для пина эха
 
 void setup() {
     Serial.begin(115200);
@@ -48,38 +45,38 @@ void loop() {
     const unsigned long duration = pulseIn(ECHO_PIN, HIGH, 30000UL);
 
     if (duration == 0) {
-        Serial.println("No echo (object is farther than ~5 m or there is an interference)");
+        Serial.println("Нет эха (объект дальше ~5 м или помеха)");
     } else {
         const float cm = duration * 0.0343f / 2.0f;
         Serial.print(cm, 1);
-        Serial.println(" cm");
+        Serial.println(" см");
     }
     
     delay(200);
 }
 ```
 
-### How to use the library (methods)
+### Как пользоваться библиотекой (методы)
 
-| Method                            | Description                                                                              |
-|-----------------------------------|------------------------------------------------------------------------------------------|
-| HC_SR04(trig, echo)               | Constructor: sets the TRIG and ECHO pins                                                 |
-| HC_SR04(trig, echo, minCm, maxCm) | Constructor with a specified working range, cm (default: 2–400)                          |
-| begin()                           | Pin initialization. Call once in `setup()`                                               |
-| start()                           | Starts a new measurement (does not wait for it to end)                                   |
-| update()                          | Advances the sensor’s automaton. Call from `loop()` on each pass. Returns `Status`       |
-| status()                          | Current measurement status                                                               |
-| ready()                           | `true` when the measurement is completed successfully and `distanceCm()` is valid        |
-| distanceCm()                      | The distance in centimeters (read after `ready()`)                                       |
-| echoUs()                          | Median echo pulse duration, msec — for debugging                                         |
-| setTemperature(t)                 | Air temperature, °C — specifies the speed of sound (default is 20 °C)                    |
-| setSamples(n)                     | The number of measurements per measurement, 1–5; the result is the median (default is 1) |
-| setTimeoutMs(ms)                  | Echo timeout (default 30 ms)                                                             |
-| setCycleMs(ms)                    | Pause between packets (default: 30 ms)                                                   |
+| Метод                             | Описание                                                                                |
+|-----------------------------------|-----------------------------------------------------------------------------------------|
+| HC_SR04(trig, echo)               | Конструктор: задаёт пины TRIG и ECHO                                                    |
+| HC_SR04(trig, echo, minCm, maxCm) | Конструктор с заданным рабочим диапазоном, см (по умолчанию 2–400)                      |
+| begin()                           | Инициализация пинов. Вызывать один раз в `setup()`                                      |
+| start()                           | Запускает новое измерение (не ждёт его окончания)                                       |
+| update()                          | Продвигает автомат датчика. Вызывать из `loop()` на каждом проходе. Возвращает `Status` |
+| status()                          | Текущий статус измерения                                                                |
+| ready()                           | `true`, когда измерение завершено успешно и `distanceCm()` валиден                      |
+| distanceCm()                      | Расстояние в сантиметрах (читать после `ready()`)                                       |
+| echoUs()                          | Медианная длительность импульса эха, мкс — для отладки                                  |
+| setTemperature(t)                 | Температура воздуха, °C — уточняет скорость звука (по умолчанию 20 °C)                  |
+| setSamples(n)                     | Число замеров на измерение, 1–5; итог — медиана (по умолчанию 1)                        |
+| setTimeoutMs(ms)                  | Таймаут ожидания эха (по умолчанию 30 мс)                                               |
+| setCycleMs(ms)                    | Пауза между посылками (по умолчанию 30 мс)                                              |
 
-Statuses (`status()`): 
-- `OK` — The measurement is complete; 
-- `NOT_READY` — The measurement is underway;
-- `NOT_STARTED` — not caused `begin()`; 
-- `ECHO_TIMEOUT` — There is no echo (the object is beyond the range or outside the beam); 
-- `OUT_OF_RANGE` — result outside `minCm..maxCm`.
+Статусы (`status()`): 
+- `OK` — измерение завершено; 
+- `NOT_READY` — идёт измерение;
+- `NOT_STARTED` — не вызван `begin()`; 
+- `ECHO_TIMEOUT` — эха нет (объект дальше диапазона или вне луча); 
+- `OUT_OF_RANGE` — результат вне `minCm..maxCm`.
