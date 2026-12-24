@@ -1,20 +1,10 @@
 {
-    "name": "HC-SR04-lib",
-    "version": "1.0.0",
-    "description": "Ультразвуковой датчик расстояния HC-SR04: измерение расстояния",
-    "keywords": "ultrasonic, distance, hc-sr04, sensor, arduino",
-    "license": "MIT",
-    "authors": [
-        {
-            "name": "Михаил",
-            "maintainer": true
-        }
-    ],
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/davbych/HC-SR04-lib"
-    },
-    "frameworks": "arduino",
-    "platforms": "*",
-    "headers": ["HC_SR04.h"]
+  "name": "hcsr04",
+  "version": "1.0.0",
+  "description": "Библиотека для ультразвукового датчика расстояния HC-SR04. Простой блокирующий API, обработка ошибок через возвращаемое значение.",
+  "keywords": "ultrasonic, distance, hc-sr04, sonar",
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": "*",
+  "headers": "HC_SR04.h"
 }
