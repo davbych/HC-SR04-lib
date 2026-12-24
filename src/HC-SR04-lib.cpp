@@ -1,10 +1,13 @@
 #include "HC_SR04.h"
 
 namespace hcsr04 {
+
   namespace {
+
     float soundSpeedCmPerUs(float celsius) {
         return (33130.0f + 60.6f * celsius) / 1000000.0f;
     }
+
   }
   
   HC_SR04::HC_SR04(uint8_t trigPin, uint8_t echoPin, float minCm, float maxCm)
