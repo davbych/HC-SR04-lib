@@ -1,4 +1,4 @@
-#include "HC_SR04.h"
+#include "HC-SR04-lib.h"
 
 namespace hcsr04 {
 
