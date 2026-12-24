@@ -67,7 +67,7 @@ void loop() {
 | HC_SR04(trig, echo, minCm, maxCm) | Constructor with a specified working range, cm (default: 2–400)                          |
 | begin()                           | Pin initialization. Call once in `setup()`                                               |
 | start()                           | Starts a new measurement (does not wait for it to end)                                   |
-| pdate()                           | Advances the sensor’s automaton. Call from `loop()` on each pass. Returns `Status`       |
+| update()                          | Advances the sensor’s automaton. Call from `loop()` on each pass. Returns `Status`       |
 | status()                          | Current measurement status                                                               |
 | ready()                           | `true` when the measurement is completed successfully and `distanceCm()` is valid        |
 | distanceCm()                      | The distance in centimeters (read after `ready()`)                                       |
