@@ -18,9 +18,10 @@ namespace hcsr04 {
   
       // 1. Посылка: импульс 10 мкс на TRIG (пауза 2 мкс перед ним — по даташиту)
       digitalWrite(trigPin, LOW);
-      delayMicroseconds(2);
+      const uint32_t t0 = micros();
+      while ((micros() - t0) < 4) {}
       digitalWrite(trigPin, HIGH);
-      delayMicroseconds(10);
+      while ((micros() - t0) < 16) {}
       digitalWrite(trigPin, LOW);
   
       // 2. Скорость звука: 343 м/с = 0.0343 см/мкс
