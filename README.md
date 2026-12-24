@@ -1,7 +1,7 @@
 # HC-SR04
 
-| Documentation [English](README.md) | Документация [Russian](README.RU.md) |
-|------------------------------------|--------------------------------------|
+| Information [English](README.md) | Информация [Russian](README.RU.md) |
+|----------------------------------|------------------------------------|
 
 This library is written for a simple introduction to the operation of the HC‑SR04 ultrasonic distance sensor.
 
